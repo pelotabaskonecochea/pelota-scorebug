@@ -28,6 +28,9 @@ async function createFirebaseStore() {
   const auth = authm.getAuth(app);
   await authm.setPersistence(auth, authm.browserLocalPersistence).catch(() => {});
 
+  // Firebase no acepta '' como ruta: la raíz se pide sin ruta.
+  const R = (path) => (path ? dbm.ref(db, path) : dbm.ref(db));
+
   let offset = 0;
   dbm.onValue(dbm.ref(db, '.info/serverTimeOffset'), (s) => { offset = s.val() || 0; });
   const connListeners = new Set();
@@ -40,17 +43,17 @@ async function createFirebaseStore() {
   return {
     demo: false,
     watch(path, cb) {
-      return dbm.onValue(dbm.ref(db, path), (s) => cb(s.val()), (err) => {
+      return dbm.onValue(R(path), (s) => cb(s.val()), (err) => {
         console.warn('watch error', path, err);
         cb(null, err);
       });
     },
-    set: (path, v) => dbm.set(dbm.ref(db, path), v),
-    update: (path, obj) => dbm.update(dbm.ref(db, path), obj),
-    push: async (path, v) => (await dbm.push(dbm.ref(db, path), v)).key,
-    newId: (path) => dbm.push(dbm.ref(db, path)).key,
-    remove: (path) => dbm.remove(dbm.ref(db, path)),
-    transact: (path, fn) => dbm.runTransaction(dbm.ref(db, path), fn),
+    set: (path, v) => dbm.set(R(path), v),
+    update: (path, obj) => dbm.update(R(path), obj),
+    push: async (path, v) => (await dbm.push(R(path), v)).key,
+    newId: (path) => dbm.push(R(path)).key,
+    remove: (path) => dbm.remove(R(path)),
+    transact: (path, fn) => dbm.runTransaction(R(path), fn),
     now: () => Date.now() + offset,
     onConnection(cb) { connListeners.add(cb); cb(connected); return () => connListeners.delete(cb); },
     onAuth(cb) {
