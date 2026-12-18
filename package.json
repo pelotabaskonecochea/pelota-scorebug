@@ -1,17 +1,12 @@
 {
   "name": "pelota-scorebug",
-  "version": "1.0.0",
-  "description": "Live streaming overlay widget for Pelota matches with remote control using Ably real-time messaging.",
-  "main": "index.html",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tanteador para transmisiones de pelota paleta: overlay semitransparente, tablet para llevar el partido y panel de torneos (Firebase).",
   "scripts": {
-    "start": "http-server -p 8080 -c-1",
-    "dev": "http-server -p 8080 -c-1 --cors"
+    "start": "npx http-server -p 8080 -c-1",
+    "test": "node tests/scoring.test.mjs"
   },
-  "dependencies": {},
-  "devDependencies": {
-    "http-server": "^14.1.1"
-  },
-  "keywords": ["overlay", "live-streaming", "scorebug", "remote-control", "ably"],
-  "author": "",
   "license": "ISC"
 }

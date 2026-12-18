@@ -1,0 +1,18 @@
+import { computeScore, logFromSets, standings, PRESETS, resultText } from '../js/scoring.js';
+import assert from 'node:assert';
+const f = PRESETS.sets12;
+let sc = computeScore(f, 'A'.repeat(12));
+assert.equal(sc.setsA, 1); assert.equal(sc.current, 1); assert.equal(sc.lastEvent.type, 'set');
+sc = computeScore(f, 'A'.repeat(12) + 'B'.repeat(12));
+assert.equal(sc.current, 2); assert.equal(sc.sets[2].target, 7); assert.ok(sc.sets[2].tb);
+sc = computeScore(f, 'A'.repeat(12) + 'B'.repeat(12) + 'A'.repeat(7));
+assert.equal(sc.winner, 'A'); assert.equal(sc.over, true);
+sc = computeScore(f, 'A'.repeat(12) + 'A'.repeat(12) + 'BBB');
+assert.equal(sc.winner, 'A'); assert.equal(sc.sets.length, 2);
+sc = computeScore(f, 'AAAaaaaB'); assert.equal(sc.sets[0].a, 0); assert.equal(sc.sets[0].b, 1);
+sc = computeScore(PRESETS.p30, 'A'.repeat(29)+'B'.repeat(5)+'A'); assert.equal(sc.winner,'A');
+sc = computeScore({...f, winBy:2}, logFromSets({...f,winBy:2}, [[13,11],[5,12]])); assert.equal(sc.setsA,1); assert.equal(sc.setsB,1);
+const l = logFromSets(f, [[12,8],[7,12],[7,4]]); sc = computeScore(f, l); assert.equal(sc.winner,'A'); assert.equal(resultText(sc), '12-8  7-12  7-4');
+const st = standings([{teamA:{name:'X'},teamB:{name:'Y'},status:'finished',format:f,log:l},{teamA:{name:'Y'},teamB:{name:'Z'},status:'scheduled',format:f,log:''}]);
+assert.equal(st[0].name,'X'); assert.equal(st.length,3); assert.equal(st[0].sf,2);
+console.log('scoring OK');

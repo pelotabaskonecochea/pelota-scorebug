@@ -1,0 +1,44 @@
+# Publica el sitio en GitHub Pages y sella la versión automáticamente.
+# Reemplaza "__V__" en HTML/JS/CSS por el commit, y genera version.json.
+# Así nunca hay que tocar "?v=fecha" a mano y el overlay se recarga solo.
+# Requisito (una sola vez): Settings → Pages → Source: "GitHub Actions".
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sellar versión
+        run: |
+          V="$(git rev-parse --short HEAD)-$(date -u +%Y%m%d%H%M)"
+          mkdir -p _site
+          git ls-files | grep -v -e '^\.github/' -e '^\.vscode/' | xargs -d '\n' cp --parents -t _site
+          find _site -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' \) -exec sed -i "s/__V__/${V}/g" {} +
+          printf '{ "v": "%s", "date": "%s" }\n' "$V" "$(date -u +%FT%TZ)" > _site/version.json
+          echo "Versión publicada: $V"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
