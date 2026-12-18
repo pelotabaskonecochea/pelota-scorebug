@@ -131,7 +131,7 @@ function renderBreak(isTimeout) {
   lastBrkKey = key;
   const t = tournament || {};
 
-  let title = b.title || (current && current.status !== 'finished' ? 'Intervalo' : 'Entre partidos');
+  let title = b.title || 'Intervalo';
   if (isTimeout) {
     const team = live.timeout.team === 'A' ? current?.teamA : current?.teamB;
     title = 'Minuto · ' + teamName(team, live.timeout.team === 'A' ? 'Equipo 1' : 'Equipo 2');
@@ -175,12 +175,13 @@ function renderBreak(isTimeout) {
     }
   }
 
-  if (b.table) {
+  // Posiciones: solo en torneos (en un partido individual no tienen sentido)
+  if (b.table && V.inTournament.length > 1) {
     const groups = groupList(t);
     for (const g of groups) {
       const ms = V.inTournament.filter((m) => (m.group || '') === g);
       const rows = standings(ms);
-      if (rows.length < 2) continue;
+      if (rows.length < 2 || ms.length < 2) continue;
       const isSets = ms.some((m) => m.format.type === 'sets');
       right.push(card(g ? 'Posiciones · Grupo ' + g : 'Posiciones', [
         el('table.tbl',

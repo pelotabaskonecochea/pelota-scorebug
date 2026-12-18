@@ -61,7 +61,7 @@ clear(airCol,
         chk('brk/cur', 'Resultado del partido actual'),
         el('div.row', chk('brk/next', 'Próximos partidos'), num('brk/nextN', 1, 10)),
         el('div.row', chk('brk/prev', 'Partidos jugados'), num('brk/prevN', 1, 12)),
-        chk('brk/table', 'Posiciones (por grupo)')))),
+        chk('brk/table', 'Posiciones por grupo (solo torneos con varios partidos)')))),
   el('section.card',
     el('h2', { text: 'Apariencia del overlay' }),
     el('div.stack',
@@ -71,7 +71,7 @@ clear(airCol,
         chk('ui/header', 'Encabezado (torneo · instancia · set)'),
         chk('ui/players', 'Nombres de jugadores'),
         chk('ui/logo', 'Logo del torneo'),
-        chk('ui/footer', 'Pie (sede · fecha)')))),
+        chk('ui/footer', 'Pie (sede · fecha — se cargan con ✎ en Torneos)')))),
   el('section.card',
     el('h2', { text: 'Copia de seguridad' }),
     el('div.row',
@@ -229,10 +229,16 @@ async function delTournament() {
 function quickMatch() {
   openDialog('Partido individual', [
     el('label', 'Título (aparece en el encabezado)', el('input', { name: 'name', placeholder: 'Partido amistoso', maxlength: 120 })),
+    el('div.grid2',
+      el('label', 'Sede (pie del tanteador)', el('input', { name: 'venue', placeholder: 'Centro Basko Necochea', maxlength: 120 })),
+      el('label', 'Fecha (pie del tanteador)', el('input', { name: 'date', placeholder: '18/12/2026', maxlength: 60 }))),
     teamFields({}, {}),
     formatFields(PRESETS.sets12),
   ], async (fd) => {
-    const tid = await store.push('tournaments', { name: fd.name.trim() || 'Partido', createdAt: store.now() });
+    const tid = await store.push('tournaments', {
+      name: fd.name.trim() || 'Partido', venue: fd.venue.trim(), date: fd.date.trim(), createdAt: store.now(),
+    });
+    if (fd.venue.trim() || fd.date.trim()) await store.set('live/ui/footer', true);
     const id = await store.push('matches', matchFromForm(fd, { tid, order: 1 }));
     selTid = tid;
     localStorage.setItem('ctl-tid', tid);
